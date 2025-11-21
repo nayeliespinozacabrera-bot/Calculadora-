@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Pedido K-Pop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            padding: 50px;
+        }
+        .calculator {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 12px rgba(0,0,0,0.15);
+            max-width: 500px;
+            width: 100%;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .result {
+            margin-top: 20px;
+            background-color: #e6ffe6;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h2>Calculadora de Pedido K-Pop</h2>
+
+        <label for="won">Monto en Wones (₩):</label>
+        <input type="number" id="won" placeholder="Ej: 32000">
+
+        <label for="cantidad">Cantidad:</label>
+        <input type="number" id="cantidad" min="1" value="1">
+
+        <label for="tipoCambio">Tipo de cambio (₩ por €):</label>
+        <input type="number" id="tipoCambio" value="1600">
+
+        <label for="peso">Peso del pedido (kg):</label>
+        <input type="number" id="peso" min="0.1" step="0.01" placeholder="Ej: 1.3">
+
+        <label for="qc">QC / Extras (€) (opcional):</label>
+        <input type="number" id="qc" min="0" step="0.01" placeholder="Ej: 2">
+
+        <label for="aduana">Estimación aduana por kg (€):</label>
+        <input type="number" id="aduana" min="0" step="0.01" placeholder="Ej: 5">
+
+        <button onclick="calcularPedido()">Calcular</button>
+
+        <div class="result" id="resultado" style="display:none;"></div>
+    </div>
+
+    <script>
+        function calcularPedido() {
+            // Obtener valores
+            let won = parseFloat(document.getElementById("won").value) || 0;
+            let cantidad = parseInt(document.getElementById("cantidad").value) || 1;
+            let tipoCambio = parseFloat(document.getElementById("tipoCambio").value) || 1600;
+            let peso = parseFloat(document.getElementById("peso").value) || 1;
+            let qc = parseFloat(document.getElementById("qc").value) || 0;
+            let aduanaKg = parseFloat(document.getElementById("aduana").value) || 0;
+
+            // Valores fijos
+            const tarifaKg = 16; // €/kg
+            const consolidacion = 0.50; // €/paquete
+            const caja = 3; // €/envío
+
+            // Peso facturable mínimo 1kg
+            let pesoFacturable = Math.max(peso,1);
+
+            // Cálculos
+            let precioEuroUnit = won / tipoCambio;
+            let subtotalEuro = precioEuroUnit * cantidad;
+            let aduanaTotal = pesoFacturable * aduanaKg;
+            let total = subtotalEuro + consolidacion + caja + qc + aduanaTotal;
+
+            // Mostrar resultado
+            let resultadoDiv = document.getElementById("resultado");
+            resultadoDiv.style.display = "block";
+            resultadoDiv.innerHTML = `
+                <strong>Resultados:</strong><br>
+                Precio unitario: €${precioEuroUnit.toFixed(2)}<br>
+                Cantidad: ${cantidad}<br>
+                Subtotal (producto): €${subtotalEuro.toFixed(2)}<br>
+                Consolidación: €${consolidacion.toFixed(2)}<br>
+                Caja / Materiales: €${caja.toFixed(2)}<br>
+                QC / Extras: €${qc.toFixed(2)}<br>
+                Aduana estimada: €${aduanaTotal.toFixed(2)}<br>
+                <strong>Total a pagar: €${total.toFixed(2)}</strong>
+            `;
+        }
+    </script>
+</body>
+</html>
